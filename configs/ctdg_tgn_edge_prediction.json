@@ -1,0 +1,48 @@
+{
+  "graph": {
+    "source": "${STARRYGL_DATA_ROOT}/TGL-DATA/WIKI",
+    "random_node_feat_dim": 2,
+    "random_node_feat_seed": 0
+  },
+  "model": {
+    "name": "tgn",
+    "in_dim": 2,
+    "hidden_dim": 16,
+    "out_dim": 16
+  },
+  "gnn": {
+    "history": 1,
+    "sampling": {
+      "fanouts": [10],
+      "policy": "recent"
+    }
+  },
+  "task": {
+    "name": "edge_prediction",
+    "services": {
+      "negative_sampling": {
+        "ratio": 1,
+        "mode": "dst",
+        "policy": "random",
+        "filter_positive": false
+      }
+    }
+  },
+  "preprocess": {
+    "use_new_pipeline": true,
+    "partition_algorithm": "speed_partition",
+    "chunks_per_rank": 2,
+    "build_feature": true
+  },
+  "runtime": {
+    "build_sampler": true,
+    "build_feature_runtime": true,
+    "build_memory_runtime": true,
+    "memory_dim": 16,
+    "negative_seed": 7
+  },
+  "train": {
+    "epochs": 1,
+    "lr": 0.001
+  }
+}

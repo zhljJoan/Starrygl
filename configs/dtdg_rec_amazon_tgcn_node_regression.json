@@ -1,0 +1,61 @@
+{
+  "graph": {
+    "source": "${STARRYGL_DATA_ROOT}/rec-amazon-ratings/rec-amazon-ratings.edges",
+    "degree_xy": true,
+    "node_feat_source": "snapshot_degree",
+    "node_label_source": "snapshot_next_log_in_degree",
+    "compact_nodes": true,
+    "event_snapshot_bins": 100,
+    "event_snapshot_lags": 30
+  },
+  "model": {
+    "name": "tgcn",
+    "in_dim": 2,
+    "hidden_dim": 16,
+    "out_dim": 1,
+    "replay_snapshot_window": true
+  },
+  "gnn": {
+    "history": 2,
+    "gcn_layers": 2,
+    "full_graph": {
+      "chunk_order": "rand",
+      "disable_states": false
+    },
+    "slice_config": {
+      "chunk_decay": [87, 59, 41, 28, 19, 13],
+      "num_full_snapshots": 2
+    }
+  },
+  "task": {
+    "name": "node_regression"
+  },
+  "preprocess": {
+    "use_new_pipeline": true,
+    "partition_algorithm": "speed_partition",
+    "chunks_per_rank": 128,
+    "build_partition_data": false,
+    "train_ratio": 0.4,
+    "val_ratio": 0.0,
+    "lags": 1,
+    "hot_ratio": 0.1,
+    "include_event_view": false,
+    "include_temporal_csr": false
+  },
+  "runtime": {
+    "route_check_batches": 2,
+    "prefetch_windows": 2,
+    "gradient_sync": "ddp",
+    "ddp_static_graph": true,
+    "snapshot_replay_eval": true,
+    "feature_cache_on_device": true,
+    "snapshot_row_cache_on_device": true
+  },
+  "train": {
+    "epochs": 30,
+    "lr": 0.001,
+    "target_eval_mse": 0.1,
+    "accepted_eval_mse_band": [0.1, 0.2],
+    "target_epoch_seconds": 2.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "graph": {
+    "source": "${STARRYGL_DATA_ROOT}/soc-bitcoin/soc-bitcoin.edges",
+    "degree_xy": true,
+    "node_feat_source": "snapshot_degree",
+    "compact_nodes": true,
+    "event_snapshot_bins": 100,
+    "event_snapshot_lags": 30
+  },
+  "model": {"name": "dcrnn", "in_dim": 2, "hidden_dim": 16, "out_dim": 2, "diffusion_steps": 2, "replay_snapshot_window": true},
+  "gnn": {"history": 2, "gcn_layers": 1, "full_graph": {"chunk_order": "rand", "disable_states": false}, "slice_config": {"chunk_decay": [87, 59, 41, 28, 19, 13], "num_full_snapshots": 2}},
+  "task": {"name": "edge_prediction", "services": {"negative_sampling": {"ratio": 1, "mode": "dst", "policy": "random", "filter_positive": false}}},
+  "preprocess": {"use_new_pipeline": true, "partition_algorithm": "node_id_chunk_balance", "chunks_per_rank": 128, "build_partition_data": false, "include_event_view": false, "include_temporal_csr": false, "include_snapshot_csc": true, "profile_prepare": true, "train_ratio": 0.4, "val_ratio": 0.0, "lags": 1},
+  "runtime": {"batch_size": 600000, "negative_seed": 7, "await": {"kind": "neighbor_recurrent", "cache_policy": "none", "freshness_policy": "exact", "wait_policy": "block", "max_staleness": 0, "approximation": "none"}, "route_check_batches": 2, "gradient_sync": "ddp", "ddp_static_graph": true},
+  "train": {"epochs": 30, "lr": 0.001}
+}
